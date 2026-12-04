@@ -2,6 +2,12 @@
 
 **中文说明: [README.zh-CN.md](README.zh-CN.md)**
 
+[![build](https://github.com/yuukimasato/ld-timewarp/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/yuukimasato/ld-timewarp/actions/workflows/build.yml)
+[![release](https://github.com/yuukimasato/ld-timewarp/actions/workflows/release.yml/badge.svg)](https://github.com/yuukimasato/ld-timewarp/actions/workflows/release.yml)
+[![latest release](https://img.shields.io/github/v/release/yuukimasato/ld-timewarp.svg)](https://github.com/yuukimasato/ld-timewarp/releases)
+[![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+
 `ld-timewarp` is a small `LD_PRELOAD` library that changes **how a program
 perceives time**: its clock reads return a virtual time, and its sleeps / waits
 are shortened (or lengthened) by the same factor.

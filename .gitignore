@@ -1,0 +1,13 @@
+# build artifacts
+*.o
+*.so
+*.a
+examples/timesleep
+
+# editor / OS
+*.swp
+*~
+.DS_Store
+
+# release build output
+dist/

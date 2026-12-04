@@ -1,0 +1,51 @@
+#!/bin/sh
+# timewarp - run a command with its perception of time scaled.
+#
+# Usage:
+#   timewarp SCALE -- command [args...]
+#   timewarp -r SCALE -- command [args...]     # also scale wall clock time
+#   timewarp -c CTLFILE SCALE -- command ...   # allow runtime changes via file
+#
+# Example:
+#   timewarp 10 -- ./examples/timesleep 100
+#   timewarp -r 2 -- date +%T
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+LIB="${TIMEWARP_LIB:-$(dirname "$(readlink -f "$0")")/../libtimewarp.so}"
+[ -f "$LIB" ] || LIB="$(dirname "$(readlink -f "$0")")/../libtimewarp.so"
+
+REALTIME=0
+CTL=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -r) REALTIME=1; shift ;;
+        -c) CTL="$2"; shift 2 ;;
+        --) shift; break ;;
+        -h|--help)
+            sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0 ;;
+        *) break ;;
+    esac
+done
+
+SCALE="${1:-}"
+[ -n "$SCALE" ] || { echo "usage: timewarp [-r] [-c CTL] SCALE -- command [args...]" >&2; exit 2; }
+shift
+[ $# -gt 0 ] || { echo "timewarp: no command given" >&2; exit 2; }
+[ "$1" = "--" ] && shift
+
+if [ ! -f "$LIB" ]; then
+    echo "timewarp: cannot find libtimewarp.so (build it with 'make')" >&2
+    exit 1
+fi
+
+TIMEWARP_SCALE="$SCALE"
+[ "$REALTIME" = "1" ] && TIMEWARP_SCALE_REALTIME=1
+[ -n "$CTL" ] && TIMEWARP_CTL="$CTL"
+export TIMEWARP_SCALE TIMEWARP_SCALE_REALTIME TIMEWARP_CTL
+LD_PRELOAD="${LD_PRELOAD:+$LD_PRELOAD:}$LIB"
+export LD_PRELOAD
+exec "$@"

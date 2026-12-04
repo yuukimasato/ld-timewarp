@@ -1,0 +1,39 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build library
+        run: make
+
+      - name: Package
+        run: |
+          set -eu
+          name="ld-timewarp-${GITHUB_REF_NAME}-linux-x86_64"
+          mkdir -p "dist/${name}"
+          cp libtimewarp.so scripts/timewarp README.md README.zh-CN.md LICENSE "dist/${name}/"
+          chmod +x "dist/${name}/timewarp"
+          tar -czf "dist/${name}.tar.gz" -C dist "${name}"
+          cp libtimewarp.so "dist/libtimewarp.so"
+          ( cd dist && sha256sum "${name}.tar.gz" libtimewarp.so > "${name}.sha256" )
+          ls -l dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/libtimewarp.so
+            dist/*.sha256
